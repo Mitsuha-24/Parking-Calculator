@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Garage Dashboard</title>
+    <style>
+        body { font-family: sans-serif; margin: 40px; background: #f4f4f4; }
+        .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
+        th { background: #007bff; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🚗 Parking System Dashboard</h2>
+        
+        <input type="text" id="type" placeholder="Vehicle Type ">
+        <input type="number" id="mins" placeholder="Minutes">
+        <button onclick="calculate()">Calculate & Save</button>
+
+        <h3>Recent Tickets</h3>
+        <table id="ticketTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Minutes</th>
+                    <th>Price ($)</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script>
+        // Function to call your Java API
+        async function calculate() {
+            const type = document.getElementById('type').value;
+            const mins = document.getElementById('mins').value;
+            
+            await fetch(`/calculate?type=${type}&mins=${mins}`);
+            loadTickets(); // Refresh the table
+        }
+
+        // Function to get all tickets from the database
+        async function loadTickets() {
+            const response = await fetch('/tickets');
+            const tickets = await response.json();
+            const tbody = document.querySelector('#ticketTable tbody');
+            tbody.innerHTML = '';
+            
+            tickets.forEach(t => {
+                tbody.innerHTML += `<tr>
+                    <td>${t.id}</td>
+                    <td>${t.vehicleType}</td>
+                    <td>${t.minutes}</td>
+                    <td>${t.price.toFixed(2)}</td>
+                </tr>`;
+            });
+        }
+
+        // Load data on start
+        loadTickets();
+    </script>
+</body>
+</html>
